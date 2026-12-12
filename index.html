@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="Личный калькулятор месячной премии и складских заданий.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Моя премия</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">zł</div>
+        <div>
+          <p class="eyebrow">ЛИЧНЫЙ ТРЕКЕР</p>
+          <h1>Моя премия</h1>
+        </div>
+      </div>
+      <button id="installBtn" class="button button-quiet install-button" type="button" hidden>Установить</button>
+    </header>
+
+    <main>
+      <section class="month-settings panel">
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="eyebrow">НАСТРОЙКИ МЕСЯЦА</p>
+            <h2>План работы</h2>
+          </div>
+          <span class="settings-hint">Меняется под твой график</span>
+        </div>
+        <div class="settings-grid">
+          <label class="field">
+            <span>Месяц</span>
+            <input id="monthInput" type="month">
+          </label>
+          <label class="field">
+            <span>Рабочих дней по плану</span>
+            <input id="plannedDaysInput" type="number" min="1" max="31" inputmode="numeric">
+          </label>
+        </div>
+        <p id="monthDaysHint" class="helper-text"></p>
+      </section>
+
+      <section class="hero-panel">
+        <div class="hero-topline">
+          <div>
+            <p class="eyebrow eyebrow-light">ТЕКУЩАЯ ПРЕМИЯ БРУТТО</p>
+            <div class="bonus-value"><span id="bonusValue">0,00</span><small>zł</small></div>
+          </div>
+          <div class="multiplier-pill"><span id="multiplierValue">0,12</span><small>множитель</small></div>
+        </div>
+        <div class="progress-block">
+          <div class="progress-labels">
+            <span>Прогресс до максимума</span>
+            <strong id="progressPercent">0%</strong>
+          </div>
+          <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+          <div class="progress-foot"><span id="totalTasks">0 заданий / баллов</span><span id="remainingTasks">Ещё 6 240</span></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Итоги месяца">
+        <article class="stat-card">
+          <span class="stat-icon blue">✓</span>
+          <p>Обычные задания</p>
+          <strong id="ordinaryTotal">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon violet">＋</span>
+          <p>Баллы доп. работ</p>
+          <strong id="extraTotal">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon mint">▦</span>
+          <p>Внесено смен</p>
+          <strong id="enteredDays">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon amber">◷</span>
+          <p>Осталось смен</p>
+          <strong id="remainingDays">0</strong>
+        </article>
+      </section>
+
+      <section class="forecast-panel panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ПЛАН НА ОСТАВШИЕСЯ ДНИ</p>
+            <h2>Сколько делать в день?</h2>
+          </div>
+          <span class="forecast-tag">Прогноз</span>
+        </div>
+        <div class="forecast-main">
+          <div>
+            <p class="forecast-caption">Обычных заданий в день</p>
+            <strong id="ordinaryPerDay">—</strong>
+            <span class="forecast-unit">заданий</span>
+          </div>
+          <div class="forecast-side">
+            <span>Среднее доп. баллов за смену</span>
+            <strong id="averageExtras">0</strong>
+            <span class="forecast-divider"></span>
+            <span>Ожидаемо доп. баллов до конца месяца</span>
+            <strong id="expectedExtras">0</strong>
+          </div>
+        </div>
+        <p id="forecastNote" class="helper-text">Прогноз учитывает среднее количество дополнительных баллов за уже внесённые смены.</p>
+      </section>
+
+      <section class="entry-panel panel" id="entrySection">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ЕЖЕДНЕВНЫЙ УЧЁТ</p>
+            <h2>Добавить рабочий день</h2>
+          </div>
+          <span class="entry-step">01 / ВВОД</span>
+        </div>
+        <form id="dayForm">
+          <div class="form-grid">
+            <label class="field">
+              <span>Дата смены</span>
+              <input id="workDate" type="date" required>
+            </label>
+            <label class="field">
+              <span>Обычные задания</span>
+              <input id="ordinaryInput" type="number" min="0" step="1" inputmode="numeric" placeholder="Например, 180" required>
+            </label>
+          </div>
+
+          <div class="extra-picker">
+            <div class="picker-heading">
+              <div>
+                <h3>Дополнительные работы</h3>
+                <p>Добавляй столько операций, сколько выполнил.</p>
+              </div>
+              <span id="selectedExtraCount" class="count-chip">0 выбрано</span>
+            </div>
+            <div class="add-operation-row">
+              <label class="field operation-select-field">
+                <span>Выбери работу</span>
+                <select id="operationSelect"></select>
+              </label>
+              <button id="addOperationBtn" class="button button-secondary add-button" type="button">Добавить <span aria-hidden="true">＋</span></button>
+            </div>
+            <div id="selectedOperations" class="selected-operations">
+              <p class="empty-operations">Пока дополнительных работ нет.</p>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p id="saveStatus" class="save-status" aria-live="polite">Данные сохраняются на этом телефоне.</p>
+            <button class="button button-primary save-button" type="submit">Сохранить день</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="history-panel panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ИСТОРИЯ</p>
+            <h2>Рабочие дни</h2>
+          </div>
+          <span id="historyCount" class="history-count">0 смен</span>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-history">
+            <div class="empty-icon">▤</div>
+            <strong>Пока нет записей</strong>
+            <span>Добавь первый рабочий день выше.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="data-panel panel">
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="eyebrow">ТВОИ ДАННЫЕ</p>
+            <h2>Резервная копия</h2>
+          </div>
+        </div>
+        <p class="helper-text data-info">Все записи хранятся только в браузере этого телефона. Экспортируй резервную копию время от времени, чтобы не потерять историю.</p>
+        <div class="backup-actions">
+          <button id="exportBtn" class="button button-secondary" type="button">Скачать копию</button>
+          <label class="button button-quiet import-label" for="importFile">Восстановить копию</label>
+          <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json">
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Моя премия · личные данные остаются на устройстве</span>
+      <span>Работает без интернета после первой загрузки</span>
+    </footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
